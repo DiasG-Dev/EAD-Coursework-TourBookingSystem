@@ -22,6 +22,7 @@ public class AddPayment extends javax.swing.JFrame {
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(AddPayment.class.getName());
 private int selectedBookingId = 0;
+private double totalAmount;
     /**
      * Creates new form AddPayment
      */
@@ -30,7 +31,8 @@ private int selectedBookingId = 0;
           setLocationRelativeTo(null);
 
     loadBookings();
-    
+    cmbBooking.addActionListener(e -> loadBookingDetails());
+    loadBookingDetails();
     progressPayment.setIndeterminate(true);
      progressPayment.setMinimum(0);
     progressPayment.setMaximum(100);
@@ -42,6 +44,43 @@ private int selectedBookingId = 0;
     progressPayment.setVisible(false);
     lbl_payment_progress.setVisible(false);
     }
+        
+    
+    
+    private void loadBookingDetails() {
+
+    String booking = (String) cmbBooking.getSelectedItem();
+
+    if (booking == null) {
+        return;
+    }
+
+    // Booking #15 - John Doe - Maldives Tour
+    String id = booking.substring(
+            booking.indexOf("#") + 1,
+            booking.indexOf(" -")
+    );
+
+    int bookingId = Integer.parseInt(id);
+
+    BookingService service = new BookingService();
+
+    try {
+
+        ResultSet rs = service.getBookingDetails(bookingId);
+
+        if (rs.next()) {
+
+            totalAmount = rs.getDouble("total_amount");
+
+            txtTotalAmount.setText(String.format("%.2f", totalAmount));
+        }
+
+    } catch (SQLException ex) {
+
+        JOptionPane.showMessageDialog(this, ex.getMessage());
+    }
+}
     
     
     private void loadBookings() {

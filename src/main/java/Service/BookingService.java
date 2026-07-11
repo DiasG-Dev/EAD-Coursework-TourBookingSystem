@@ -442,6 +442,24 @@ public class BookingService {
     }
 }
   
+  public ResultSet getBookingDetails(int bookingId) throws SQLException {
+
+    String sql = """
+            SELECT total_amount
+            FROM bookings
+            WHERE booking_id = ?
+            """;
+
+    Connection connection = DatabaseConnection
+            .getInstance()
+            .getConnection();
+
+    PreparedStatement statement = connection.prepareStatement(sql);
+    statement.setInt(1, bookingId);
+
+    return statement.executeQuery();
+}
+  
   public ResultSet getBookingsForPayment() throws SQLException {
 
     String sql = """
