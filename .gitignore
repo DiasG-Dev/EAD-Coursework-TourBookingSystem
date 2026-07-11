@@ -85,3 +85,4 @@ Thumbs.db
 # Ignore specific folders
 app-output/
 installer-input/
+Create Installer/
