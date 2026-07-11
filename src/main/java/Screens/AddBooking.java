@@ -17,12 +17,15 @@ public class AddBooking extends javax.swing.JFrame {
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(AddBooking.class.getName());
 private int selectedBookingId = 0;
+private double pricePerPerson;
+private int maxPeople;
 
     /**
      * Creates new form AddBooking
      */
     public AddBooking() {
         initComponents();
+        cmbPackage.addActionListener(e -> loadPackageDetails());
         txtBookingDate.setToolTipText(
     "Enter date in yyyy-MM-dd format. Example: 2026-07-04");
           setLocationRelativeTo(null);
@@ -32,7 +35,41 @@ private int selectedBookingId = 0;
             java.time.LocalDate.now().toString()
     );
     btnUpdate.setEnabled(false);
+    
+    
+    txtNoOfPeopls.addKeyListener(new java.awt.event.KeyAdapter() {
+    @Override
+    public void keyReleased(java.awt.event.KeyEvent evt) {
+        calculateTotal();
     }
+});
+    
+    
+    }
+    
+    
+    private void calculateTotal() {
+
+    String text = txtNoOfPeopls.getText().trim();
+
+    if (text.isEmpty()) {
+        txtTotalAmount.setText("");
+        return;
+    }
+
+    try {
+
+        int noOfPeople = Integer.parseInt(text);
+
+        double total = pricePerPerson * noOfPeople;
+
+        txtTotalAmount.setText(String.format("%.2f", total));
+
+    } catch (NumberFormatException ex) {
+
+        txtTotalAmount.setText("");
+    }
+}
     
     private void loadPackages() {
 
@@ -63,6 +100,44 @@ private int selectedBookingId = 0;
                 "Database Error",
                 JOptionPane.ERROR_MESSAGE
         );
+    }
+}
+    
+    private void loadPackageDetails() {
+
+    String packageName = (String) cmbPackage.getSelectedItem();
+
+    if (packageName == null) {
+        return;
+    }
+
+    BookingService service = new BookingService();
+
+    try {
+
+        ResultSet rs = service.getPackageDetails(packageName);
+
+        if (rs.next()) {
+
+            pricePerPerson = rs.getDouble("price_per_person");
+            maxPeople = rs.getInt("max_people");
+
+            System.out.println(pricePerPerson);
+            System.out.println(maxPeople);
+            
+            txtNoOfPeopls.setText(String.valueOf(maxPeople));
+           //int noOfPeople = Integer.parseInt(txtNoOfPeopls.getText());
+
+            double totalAmount = pricePerPerson * maxPeople;
+
+            txtTotalAmount.setText(String.valueOf(totalAmount));
+
+            // You can also update text fields here if needed.
+        }
+
+    } catch (SQLException ex) {
+
+        JOptionPane.showMessageDialog(this, ex.getMessage());
     }
 }
     

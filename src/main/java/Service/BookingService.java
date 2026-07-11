@@ -110,7 +110,9 @@ public class BookingService {
     String sql = """
             SELECT
                 package_id,
-                package_name
+                package_name,
+                 price_per_person,
+                 max_people
             FROM tour_packages
             WHERE status = 'ACTIVE'
             ORDER BY package_name ASC
@@ -122,6 +124,24 @@ public class BookingService {
 
     PreparedStatement statement =
             connection.prepareStatement(sql);
+
+    return statement.executeQuery();
+}
+  
+  public ResultSet getPackageDetails(String packageName) throws SQLException {
+
+    String sql = """
+            SELECT price_per_person, max_people
+            FROM tour_packages
+            WHERE package_name = ?
+            """;
+
+    Connection connection = DatabaseConnection
+            .getInstance()
+            .getConnection();
+
+    PreparedStatement statement = connection.prepareStatement(sql);
+    statement.setString(1, packageName);
 
     return statement.executeQuery();
 }
