@@ -273,8 +273,8 @@ public class UpdateCustomer extends javax.swing.JFrame {
                     customer.getNationality()
             );
 
-            btnDelete.setEnabled(false);
-            btnUpdate.setEnabled(false);
+            btnDelete.setEnabled(true);
+            btnUpdate.setEnabled(true);
 
         } else {
 
@@ -287,8 +287,8 @@ public class UpdateCustomer extends javax.swing.JFrame {
 
             clearCustomerFields();
 
-            btnDelete.setEnabled(true);
-            btnUpdate.setEnabled(true);
+            btnDelete.setEnabled(false);
+            btnUpdate.setEnabled(false);
         }
 
     } catch (NumberFormatException e) {
